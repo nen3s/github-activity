@@ -1,1 +1,1 @@
-# github-activity-API
+# github-activity
