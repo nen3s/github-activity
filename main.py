@@ -8,21 +8,28 @@ args = parser.parse_args()
 
 print(f"Fetching Github activity for user: {args.username}")
 
+all_events = []
 url = f"https://api.github.com/users/{args.username}/events/public"
-response = requests.get(url, headers={'User-Agent': 'github-activity-API'})
-print(f"Response status code: {response.status_code}")
-
-if response.status_code == 404:
-    print(f"Error: user '{args.username}' not found on GitHub.")
-    exit()
-elif response.status_code == 403:
-    print("Error: rate limit exceeded. Try again later.")
-    exit()
-elif response.status_code != 200:
-    print(f"Error: unexpected response ({response.status_code})")
-    exit()
+for page in range(1, 6): 
+    paginated_url = f"{url}?page={page}&per_page=30"
+    response = requests.get(paginated_url, headers={'User-Agent': 'github-activity-API'})
     
-data = response.json()
+    if response.status_code == 404:
+        print(f"Error: user '{args.username}' not found on GitHub.")
+        exit()
+    elif response.status_code == 403:
+        print("Error: rate limit exceeded. Try again later.")
+        exit()
+    elif response.status_code != 200:
+        print(f"Error: unexpected response ({response.status_code})")
+        exit()
+    
+    page_data = response.json()
+    if not page_data:  
+        break
+    all_events.extend(page_data)
+
+data = all_events
 
 
 EVENT_LABELS = {
@@ -34,7 +41,7 @@ EVENT_LABELS = {
     "CreateEvent": "created",
 }
 
-for event in data:
+for event in all_events:
     event_type = event["type"]
     repo_name = event["repo"]["name"]
     label = EVENT_LABELS.get(event_type, event_type)
