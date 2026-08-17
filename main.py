@@ -11,6 +11,17 @@ print(f"Fetching Github activity for user: {args.username}")
 url = f"https://api.github.com/users/{args.username}/events/public"
 response = requests.get(url, headers={'User-Agent': 'github-activity-API'})
 print(f"Response status code: {response.status_code}")
+
+if response.status_code == 404:
+    print(f"Error: user '{args.username}' not found on GitHub.")
+    exit()
+elif response.status_code == 403:
+    print("Error: rate limit exceeded. Try again later.")
+    exit()
+elif response.status_code != 200:
+    print(f"Error: unexpected response ({response.status_code})")
+    exit()
+    
 data = response.json()
 
 
