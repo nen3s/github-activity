@@ -1,6 +1,9 @@
 import argparse
 import requests
 import json
+from rich.console import Console
+console = Console()
+
 
 parser = argparse.ArgumentParser(description='Github-activity.')
 parser.add_argument('username', type=str, help='Github username')
@@ -36,7 +39,10 @@ EVENT_LABELS = {
     "PushEvent": "pushed to",
     "WatchEvent": "starred",
     "IssuesEvent": "had issue activity in",
+    "IssueCommentEvent": "commented on an issue in",
     "PullRequestEvent": "had pull request activity in",
+    "PullRequestReviewEvent": "reviewed a pull request in",
+    "PullRequestReviewCommentEvent": "commented on a pull request review in", 
     "ForkEvent": "forked",
     "CreateEvent": "created",
 }
@@ -52,7 +58,8 @@ for event in all_events:
       
     if event_type == "PullRequestEvent":
       action = event["payload"]["action"]
-      if action == "closed" and event["payload"]["pull_request"]["merged"]:
+      pr_info = event["payload"].get("pull_request", {})
+      if action == "closed" and pr_info.get("merged"):
           label = "merged a pull request in"
       else:
           label = f"{action} a pull request in"
@@ -64,5 +71,5 @@ for event in all_events:
     if event_type == "ForkEvent":
       label = "forked"
       
-    print(f"{args.username} {label} {repo_name}")
+    console.print(f"[bold]{args.username}[/bold] {label} [cyan]{repo_name}[/cyan]")
     
